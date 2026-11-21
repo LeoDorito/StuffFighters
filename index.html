@@ -154,6 +154,31 @@ body.touch #dbgBtn{display:block}
   body.touch #dashBtn{width:48px!important;height:48px!important} body.touch #fntBtn{width:44px!important;height:44px!important}
   body.touch #pad{padding:20px 6px} body.touch #rbtns{gap:6px 6px}
 }
+/* ---- story mode + unlocks ---- */
+#menu .card{position:relative}
+#menu .card .lk{display:none;position:absolute;top:18%;left:0;right:0;font-size:1.3em;text-shadow:2px 2px 0 #000}
+#menu .card.locked canvas{filter:brightness(0) opacity(.8)}
+#menu .card.locked .lk{display:block}
+#menu .card.locked .nm{color:#999}
+#mapTiles{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;max-width:min(100%,48em)}
+#menu .tile{width:min(6.4em,calc((100vw - 4em)/5));gap:.2em!important}
+#menu .tile .ch{font-size:.5em;color:#9fd0ff}
+#menu .tile .tt{font-size:.42em;line-height:1.45;color:#ddd;min-height:2.9em}
+#menu .tile .ok{font-size:.48em;color:#7ce05a;min-height:1.2em}
+#menu .tile.locked{opacity:.45;cursor:default}
+#menu .tile.locked canvas{filter:brightness(0) opacity(.8)}
+#menu .tile.next{box-shadow:inset 0 0 0 3px #ffd23c;animation:nextpulse .5s steps(2) infinite}
+#menu .tile.next .ok{color:#ffd23c}
+#menu .tile.cur{outline:2px solid #fff;outline-offset:2px}
+@keyframes nextpulse{50%{box-shadow:inset 0 0 0 3px #ff8a3c}}
+#menu .bubble{background:#fff;color:#000;text-shadow:none;font-size:.62em;line-height:1.7;padding:.6em .9em;max-width:30em;border:2px solid #000;box-shadow:3px 3px 0 #000}
+#menu .stRow{align-items:center;gap:1em}
+#scrStory .card,#scrUnlock .card{width:6.5em;cursor:default}
+#scrUnlock .card{width:8em}
+#scrSelect.story .lvlb{display:none}
+body.m-story #lvlBtn,body.m-tut #lvlBtn,body.m-tut #botBtn{display:none}
+#skipBtn{display:none;background:#6a3fb0}
+body.m-tut #skipBtn{display:flex}
 .rot{display:none;font-size:11px;opacity:.5;text-align:center;margin-top:8px}
 </style></head><body>
 <div id="wrap">
@@ -164,17 +189,17 @@ body.touch #dbgBtn{display:block}
     <div class="sub">WELCOME! HOW DO YOU WANT TO PLAY?</div>
     <button class="px big sel" data-act="login" tabindex="-1">👤 LOG IN / SIGN UP</button>
     <button class="px big guest" data-act="guest" tabindex="-1">🎮 PLAY AS GUEST</button>
-    <div class="note">ACCOUNTS SAVE YOUR WINS + PUT YOU ON THE LEADERBOARD. GUESTS CAN PLAY EVERYTHING, BUT NOTHING IS SAVED.</div>
+    <div class="note">ACCOUNTS SAVE YOUR WINS, STORY PROGRESS + UNLOCKED FIGHTERS. GUEST PROGRESS IS LOST WHEN YOU CLOSE THE TAB.</div>
     <div class="err" id="gateErr"></div>
   </div>
   <div class="scr" id="scrHome">
     <div class="title"><span class="t1">STUFF</span><span class="t2">FIGHTERS</span></div>
     <div class="sub">EVERYDAY STUFF. EVERYDAY BEEF.</div>
     <div id="acctBar"></div>
-    <button class="px big sel" data-act="vs" tabindex="-1">▶ PLAY VS BOT</button>
-    <button class="px big online" data-act="online" tabindex="-1">🌐 PLAY ONLINE</button>
-    <button class="px" data-act="training" tabindex="-1">TRAINING</button>
-    <button class="px" data-act="board" tabindex="-1">🏆 LEADERBOARD</button>
+    <button class="px big sel nav story" data-act="story" tabindex="-1">📖 STORY MODE</button>
+    <button class="px big nav" data-act="vs" tabindex="-1">▶ PLAY VS BOT</button>
+    <button class="px big online nav" data-act="online" tabindex="-1">🌐 PLAY ONLINE</button>
+    <div class="row"><button class="px nav" data-act="tutorial" tabindex="-1">🎓 TUTORIAL</button><button class="px nav" data-act="training" tabindex="-1">TRAINING</button><button class="px nav" data-act="board" tabindex="-1">🏆 BOARD</button></div>
     <div class="hint">↑ ↓ + ENTER · 🔊 M = MUSIC/SOUND ON-OFF</div>
   </div>
   <div class="scr" id="scrSelect">
@@ -182,13 +207,14 @@ body.touch #dbgBtn{display:block}
     <div class="cards" id="cards"></div>
     <div class="info" id="selInfo"></div>
     <div class="vsline">OPPONENT: <b id="oppName">RANDOM</b> · BOT <b id="selLvl">EASY</b></div>
-    <div class="row"><button class="px" data-act="back" tabindex="-1">◀ BACK</button><button class="px" data-act="lvl" tabindex="-1">BOT LEVEL</button><button class="px big" id="goBtn" data-act="go" tabindex="-1">FIGHT!</button></div>
+    <div class="row"><button class="px" data-act="back" tabindex="-1">◀ BACK</button><button class="px lvlb" data-act="lvl" tabindex="-1">BOT LEVEL</button><button class="px big" id="goBtn" data-act="go" tabindex="-1">FIGHT!</button></div>
   </div>
   <div class="scr" id="scrResult">
     <div class="title2" id="resTitle">YOU WIN!</div>
     <div class="sub" id="resSub"></div>
     <div id="resBtns"><button class="px big" data-act="rematch" tabindex="-1">REMATCH</button>
     <div class="row"><button class="px" data-act="select" tabindex="-1">CHANGE FIGHTER</button><button class="px" data-act="home" tabindex="-1">MAIN MENU</button></div></div>
+    <div id="resStory" class="row" style="display:none"><button class="px big" data-act="rematch" tabindex="-1">↻ RETRY</button><button class="px" data-act="map" tabindex="-1">📖 STORY MAP</button></div>
     <div id="resOnline" class="row" style="display:none"><button class="px big online" data-act="online" tabindex="-1">🌐 FIND ANOTHER</button><button class="px" data-act="home" tabindex="-1">MAIN MENU</button></div>
   </div>
   <div class="scr" id="scrLogin" data-def="doLogin">
@@ -205,13 +231,34 @@ body.touch #dbgBtn{display:block}
     <div class="sub" id="searchCount"></div>
     <button class="px" data-act="cancelSearch" tabindex="-1">✕ CANCEL</button>
   </div>
+  <div class="scr" id="scrMap">
+    <div class="h">📖 STORY MODE</div>
+    <div class="sub" id="mapSub">BEAT EVERYONE ON THE BLOCK TO UNLOCK THEM</div>
+    <div id="mapTiles"></div>
+    <div class="info" id="mapInfo"></div>
+    <div class="row"><button class="px" data-act="home" tabindex="-1">◀ BACK</button></div>
+  </div>
+  <div class="scr" id="scrStory">
+    <div class="h" id="stCh">CHAPTER 1</div>
+    <div class="sub" id="stTitle"></div>
+    <div class="row stRow"><div class="card"><canvas width="64" height="40" id="stYou"></canvas><div class="nm" id="stYouN"></div></div><div class="vs">VS</div><div class="card"><canvas width="64" height="40" id="stOpp"></canvas><div class="nm" id="stOppN"></div></div></div>
+    <div class="bubble" id="stLine"></div>
+    <div class="info" id="stInfo"></div>
+    <div class="row"><button class="px" data-act="stBack" tabindex="-1">◀ BACK</button><button class="px big" data-act="stFight" tabindex="-1">FIGHT!</button></div>
+  </div>
+  <div class="scr" id="scrUnlock">
+    <div class="title2 win" id="unTitle">CHAPTER CLEAR!</div>
+    <div class="card"><canvas width="64" height="40" id="unCv"></canvas><div class="nm" id="unName"></div></div>
+    <div class="sub" id="unSub"></div>
+    <div class="row" id="unBtns"></div>
+  </div>
   <div class="scr" id="scrBoard">
     <div class="h">🏆 LEADERBOARD</div>
     <div id="boardList"></div>
     <button class="px" data-act="home" tabindex="-1">◀ BACK</button>
   </div>
 </div>
-<div id="tools"><button class="px" id="menuBtn" tabindex="-1">☰</button><button class="px" id="botBtn" tabindex="-1"></button><button class="px" id="lvlBtn" tabindex="-1"></button><button class="px" id="sndBtn" tabindex="-1"></button><button class="px" id="dbgBtn" tabindex="-1">DBG</button><button class="px" id="ultBtn" tabindex="-1">★ ULT</button></div>
+<div id="tools"><button class="px" id="menuBtn" tabindex="-1">☰</button><button class="px" id="botBtn" tabindex="-1"></button><button class="px" id="lvlBtn" tabindex="-1"></button><button class="px" id="sndBtn" tabindex="-1"></button><button class="px" id="dbgBtn" tabindex="-1">DBG</button><button class="px" id="ultBtn" tabindex="-1">★ ULT</button><button class="px" id="skipBtn" tabindex="-1">SKIP ▶</button></div>
 <div id="dbgPanel">
   <div class="r"><span>STATE</span><b id="dState">IDLE</b></div>
   <div class="r"><span>SPEED</span><b id="dSpeed">0</b></div>
@@ -228,7 +275,7 @@ body.touch #dbgBtn{display:block}
 </div>
 <div class="rot">turn your phone sideways for a bigger view</div>
 </div>
-<div class="help"><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> walk (keep holding to run) · <kbd>Space</kbd> jump (hold for higher) · <kbd>F</kbd> block (hold) · <kbd>W</kbd>+<kbd>F</kbd> block up (vs jump-ins) · <kbd>W</kbd>/<kbd>↑</kbd> + <kbd>J</kbd> up-swat · <kbd>Q</kbd> dash (in a combo: BURST free, costs ¼ meter) · <kbd>G</kbd> ULTIMATE when the purple bar is full · 🌐 Play Online needs an account · <b>Right-click</b>/<kbd>E</kbd> fake-out: cancel the move you're doing · <kbd>J</kbd> newspaper (tap twice for a combo, works in the air) · <kbd>S</kbd>/<kbd>↓</kbd> duck (in the air: fall faster) · in the air <kbd>S</kbd>+<kbd>J</kbd> dive attack · <kbd>S</kbd>+<kbd>F</kbd>+<kbd>J</kbd> Mailbox Slam · duck + <kbd>J</kbd> Mailbox Uppercut · <kbd>B</kbd> spawn bot · <kbd>N</kbd> bot difficulty · <kbd>M</kbd> mute · <kbd>H</kbd> toggle debug</div>
+<div class="help"><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> walk (keep holding to run) · <kbd>Space</kbd> jump (hold for higher) · <kbd>F</kbd> block (hold) · <kbd>W</kbd>+<kbd>F</kbd> block up (vs jump-ins) · <kbd>W</kbd>/<kbd>↑</kbd> + <kbd>J</kbd> up-swat · <kbd>Q</kbd> dash (in a combo: BURST free, costs ¼ meter) · <kbd>G</kbd> ULTIMATE when the purple bar is full · 🌐 Play Online needs an account · 📖 New? Try the <b>TUTORIAL</b> on the main menu (<kbd>Enter</kbd> skips a step) · <b>Right-click</b>/<kbd>E</kbd> fake-out: cancel the move you're doing · <kbd>J</kbd> newspaper (tap twice for a combo, works in the air) · <kbd>S</kbd>/<kbd>↓</kbd> duck (in the air: fall faster) · in the air <kbd>S</kbd>+<kbd>J</kbd> dive attack · <kbd>S</kbd>+<kbd>F</kbd>+<kbd>J</kbd> Mailbox Slam · duck + <kbd>J</kbd> Mailbox Uppercut · <kbd>B</kbd> spawn bot · <kbd>N</kbd> bot difficulty · <kbd>M</kbd> mute · <kbd>H</kbd> toggle debug</div>
 <script>
 // ===== CHARACTERS: each has its own sprite sheet + frame map; all share the same move engine =====
 // stats are 1-5. SPEED = walk/run speed, POWER = damage, RANGE = how far attacks reach, HEALTH = how much damage you can take
@@ -351,7 +398,10 @@ const BOT_LEVELS={
   HARD:  {dash:0.22, burst:3.0, ult:1.6,  feint:0.12, react:[0.16,0.38], aggression:0.60, blockChance:0.45, antiAir:0.65, combo:0.40, dive:10,  airSwat:8, slam:0.06, jumpIn:0.15}};
 let botLevel='EASY'; try{const s=localStorage.getItem('sf_botlevel'); if(BOT_LEVELS[s]) botLevel=s;}catch(_){}
 const BOT={...BOT_LEVELS[botLevel]};
-function cycleLevel(){const k=Object.keys(BOT_LEVELS);botLevel=k[(k.indexOf(botLevel)+1)%k.length];Object.assign(BOT,BOT_LEVELS[botLevel]);
+let levelOverride=null;   // story/tutorial pick the bot level themselves
+function curLevel(){ return levelOverride||botLevel; }
+function useLevel(l){ levelOverride=l||null; Object.assign(BOT,BOT_LEVELS[curLevel()]); }
+function cycleLevel(){ if(levelOverride) return; const k=Object.keys(BOT_LEVELS);botLevel=k[(k.indexOf(botLevel)+1)%k.length];Object.assign(BOT,BOT_LEVELS[botLevel]);
   renderButtons();try{localStorage.setItem('sf_botlevel',botLevel)}catch(_){}
   pops.push({x:0,y:0,txt:'BOT: '+botLevel,t:1.0,vy:0,banner:1});}
 const BLOCK={stun:0.18, push:0.5, chipMB:2,   // blocked hits: freeze time, pushback (× normal), damage the mailbox still does
@@ -371,6 +421,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape'&&!e.repeat){ if(NET.on) netLeave(true); setMode('menu'); return; }
   if(!keys[e.code])keys[e.code+'_p']=true;keys[e.code]=true;
   if(e.code==='KeyH'&&!e.repeat)debug=!debug;
+  if(e.code==='Enter'&&!e.repeat&&mode==='tutorial') tutSkip();
   if(e.code==='KeyB'&&!e.repeat&&mode==='training')spawnBot();
   if(e.code==='KeyM'&&!e.repeat)toggleMute();
   if(e.code==='KeyN'&&!e.repeat)cycleLevel();
@@ -441,6 +492,7 @@ toolBtn('menuBtn',()=>{ if(NET.on) netLeave(true); setMode('menu'); });
 toolBtn('sndBtn',()=>toggleMute());
 toolBtn('lvlBtn',()=>cycleLevel());
 toolBtn('ultBtn',()=>{keys.Ult_p=true;});
+toolBtn('skipBtn',()=>tutSkip());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // ---- no zooming on phones: block double-tap zoom, pinch zoom and iOS gesture zoom everywhere ----
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
@@ -714,6 +766,7 @@ function updateFighter(f,inp,dt){
 }
 
 function startAttack(f,type){
+  tutNote(f,type);
   f.atk={type,t:0,hits:new Set(),buffer:false,lunged:false,air:!f.onGround};
   if(type==='slam'){ f.jumpHeld=false; f.blocking=false; if(f.onGround){f.vy=-SLAM.hop;f.onGround=false;f.atk.phase='hop';SFX.jump(true);} else {f.atk.phase='wind';f.vy=0;} return; }
   if((type==='airatk'||type==='upatk'||type==='downatk')&&f.vy<0&&!f.onGround) f.jumpHeld=false;
@@ -816,6 +869,7 @@ let cine=null;
 const delivery=[];   // helicopters/crates that live in the world (they keep flying/falling after the cutscene too)
 const CINE={intro:0.4, phoneEnd:2.3, heliEnd:3.7};   // seconds
 function startUlt(f){
+  tutNote(f,'ult');
   if(NET.on&&f===p) netSend('ult',{});
   f.meter=0; f.atk=null; f.blocking=false; f.ducking=false; f.vx=0;
   const face=(bot&&f===bot)?Math.sign(p.x-f.x)||f.face:(bot&&f===p?Math.sign(bot.x-p.x)||f.face:f.face);
@@ -1228,6 +1282,7 @@ function canDash(f){
   return !f.atk&&!f.ko&&f.stun<=0&&f.dizzy<=0&&f.blockstun<=0&&!(f.dashCD>0)&&!f.flying&&f.knockdown<=0&&(f.onGround||!f.airDashed);
 }
 function startDash(f,dir){
+  tutNote(f,'dash');
   dir=dir||f.face;
   f.dashBack=f.onGround&&dir!==f.face;
   f.dashDir=dir; f.dashT=f.dashBack?DASH.backTime:DASH.time; f.dashCD=DASH.cooldown;
@@ -1256,6 +1311,7 @@ function canFeint(f){
   const A=ATK[a.type]; return a.t < A.ends[A.ends.length-1]-0.04; // any attack before its recovery ends
 }
 function doFeint(f){
+  tutNote(f,'feint');
   if(NET.on&&f===p) netSend('feint',{});
   const a=f.atk; f.atk=null; f.feintCD=FEINT.cooldown; f.buffer=false;
   if(a.type==='slam'){ f.vy=-60; f.onGround=false; }             // let go of the mailbox mid-air, gravity takes over
@@ -1420,7 +1476,7 @@ function botInput(b,dt){
     ai.t=rnd(BOT.react[0],BOT.react[1]); ai.down=false; ai.up=false; ai.atk=0;
     const r=Math.random(), agg=BOT.aggression;
     const playerAbove=!p.onGround&&p.y<b.y-14;
-    if(botLevel==='EASY'&&Math.random()<0.18){ ai.dir=0; ai.think='...huh?'; }
+    if(curLevel()==='EASY'&&Math.random()<0.18){ ai.dir=0; ai.think='...huh?'; }
     else if(dist>90&&Math.random()<BOT.dash){ ai.dir=toward; ai.dashNow=true; ai.think='dash in'; }
     else if(dist>70){ ai.dir=toward; ai.think='chase'; if(r<0.08){ai.jump=rnd(0.05,0.3);ai.think='leap';} }
     else if(dist>36*(b.reachMul||1)){
@@ -1521,6 +1577,7 @@ function update(dt){
     if(overlap>0){const s=(dx>=0?1:-1)*overlap/2; if(bot.remote) p.x-=s*2; else {p.x-=s;bot.x+=s;}}
   }
   if(dummy.active) updateDummy(dt); updateMailboxes(dt);
+  if(mode==='tutorial') tutUpdate(dt,pin);
   // round flow: K.O. → reset after a pause
   if(mode==='vs'){ if(NET.on) netMatchUpdate(); else matchUpdate(); }
   else if(bot&&bot.ko&&bot.koT>2.6){ bot=null; pops.push({x:p.x,y:GROUND-80,txt:'YOU WIN!  press BOT for a rematch',t:2.2,vy:0,banner:1}); }
@@ -1816,12 +1873,13 @@ function guestName(){ return 'Guest'+Math.floor(1000+Math.random()*9000); }
 function becomeGuest(){
   let n=null; try{ n=sessionStorage.getItem('sf_guest'); }catch(_){}
   if(!n){ n=guestName(); try{ sessionStorage.setItem('sf_guest',n); }catch(_){} }
-  Acct.user={id:'guest-'+n.toLowerCase()+'-'+rid(),name:n,wins:0,losses:0,guest:true};
+  let gp={}; try{ gp=JSON.parse(sessionStorage.getItem('sf_guest_prog')||'{}')||{}; }catch(_){}
+  Acct.user={id:'guest-'+n.toLowerCase()+'-'+rid(),name:n,wins:0,losses:0,guest:true,story:gp.story|0,tut:!!gp.tut};
 }
 async function initOnline(){
   if(!ONLINE_CONFIG.SUPABASE_URL||!ONLINE_CONFIG.SUPABASE_ANON_KEY){
     Acct.mode='local';
-    try{ const n=sessionStorage.getItem('sf_user'); const a=LocalDB.all()[ (n||'').toLowerCase() ]; if(a) Acct.user={id:'local-'+a.name.toLowerCase(),name:a.name,wins:a.wins,losses:a.losses}; }catch(_){}
+    try{ const n=sessionStorage.getItem('sf_user'); const a=LocalDB.all()[ (n||'').toLowerCase() ]; if(a) Acct.user={id:'local-'+a.name.toLowerCase(),name:a.name,wins:a.wins,losses:a.losses,story:a.story|0,tut:!!a.tut}; }catch(_){}
     afterInit(); return;
   }
   Acct.mode='supabase';
@@ -1844,7 +1902,7 @@ function afterInit(){
 // online accounts: just a username + password (no email). The server hashes passwords and hands back a login token.
 function getTok(){ try{ return localStorage.getItem('sf_token'); }catch(_){ return null; } }
 function setTok(t){ try{ t?localStorage.setItem('sf_token',t):localStorage.removeItem('sf_token'); }catch(_){} }
-function setUser(d){ Acct.user={id:'p-'+d.username.toLowerCase()+'-'+rid(),name:d.username,wins:d.wins,losses:d.losses}; }
+function setUser(d){ Acct.user={id:'p-'+d.username.toLowerCase()+'-'+rid(),name:d.username,wins:d.wins,losses:d.losses,story:d.story|0,tut:!!d.tut}; }
 function rpcErr(e){ const m=(e&&e.message)||'';
   if(m.includes('NAME_TAKEN')) return 'That name is taken';
   if(m.includes('BAD_LOGIN')) return 'Wrong name or password';
@@ -1859,8 +1917,8 @@ async function signUp(name,pw){
   if((pw||'').length<6) throw new Error('Password must be at least 6 characters');
   if(Acct.mode==='local'){
     const a=LocalDB.all(); if(a[name.toLowerCase()]) throw new Error('That name is taken');
-    LocalDB.put(name.toLowerCase(),{name,pw:LocalDB.hash(pw),wins:0,losses:0});
-    sessionStorage.setItem('sf_user',name); Acct.user={id:'local-'+name.toLowerCase(),name,wins:0,losses:0}; return;
+    LocalDB.put(name.toLowerCase(),{name,pw:LocalDB.hash(pw),wins:0,losses:0,story:0,tut:false});
+    sessionStorage.setItem('sf_user',name); Acct.user={id:'local-'+name.toLowerCase(),name,wins:0,losses:0,story:0,tut:false}; return;
   }
   const {data,error}=await supa.rpc('sign_up',{p_username:name,p_password:pw});
   if(error) throw new Error(rpcErr(error));
@@ -1872,7 +1930,7 @@ async function logIn(name,pw){
   if(Acct.mode==='local'){
     const a=LocalDB.all()[name.toLowerCase()];
     if(!a||a.pw!==LocalDB.hash(pw)) throw new Error('Wrong name or password');
-    sessionStorage.setItem('sf_user',a.name); Acct.user={id:'local-'+a.name.toLowerCase(),name:a.name,wins:a.wins,losses:a.losses}; return;
+    sessionStorage.setItem('sf_user',a.name); Acct.user={id:'local-'+a.name.toLowerCase(),name:a.name,wins:a.wins,losses:a.losses,story:a.story|0,tut:!!a.tut}; return;
   }
   const {data,error}=await supa.rpc('log_in',{p_username:name,p_password:pw});
   if(error) throw new Error(rpcErr(error));
@@ -1880,7 +1938,7 @@ async function logIn(name,pw){
 }
 async function logOut(){
   const was=Acct.user;
-  if(was&&was.guest){ try{ sessionStorage.removeItem('sf_guest'); }catch(_){} }
+  if(was&&was.guest){ try{ sessionStorage.removeItem('sf_guest'); sessionStorage.removeItem('sf_guest_prog'); }catch(_){} }
   else if(Acct.mode==='local') sessionStorage.removeItem('sf_user'); else { const t=getTok(); setTok(null); if(supa&&t){ try{ await supa.rpc('log_out',{p_token:t}); }catch(_){} } }
   Acct.user=null; renderAccount(); setMode('gate');
 }
@@ -1890,6 +1948,14 @@ async function recordResult(won){
   if(won) u.wins++; else u.losses++;
   if(Acct.mode==='local'){ const k=u.name.toLowerCase(), r=LocalDB.all()[k]; if(r){ r.wins=u.wins; r.losses=u.losses; LocalDB.put(k,r);} return; }
   try{ const r=await supa.rpc('record_result',{p_token:getTok(),p_won:!!won}); if(r.data){ u.wins=r.data.wins; u.losses=r.data.losses; renderAccount(); } }catch(_){}
+}
+// story progress: how many chapters you've beaten (only goes up) + whether you finished the tutorial
+async function saveProgress(story,tut){
+  const u=Acct.user; if(!u) return;
+  u.story=Math.max(u.story|0,story|0); u.tut=!!(u.tut||tut);
+  if(u.guest){ try{ sessionStorage.setItem('sf_guest_prog',JSON.stringify({story:u.story,tut:u.tut})); }catch(_){} return; }
+  if(Acct.mode==='local'){ const k=u.name.toLowerCase(), r=LocalDB.all()[k]; if(r){ r.story=u.story; r.tut=u.tut; LocalDB.put(k,r);} return; }
+  try{ await supa.rpc('save_progress',{p_token:getTok(),p_story:u.story,p_tut:u.tut}); }catch(_){}
 }
 async function loadBoard(){
   const el=document.getElementById('boardList'); el.innerHTML='<div class="sub">LOADING...</div>';
@@ -2086,14 +2152,139 @@ function netOppGone(why){ if(NET.on) finishOnline(true,why+' · YOU WIN'); }
 function netLeave(forfeit){ if(!NET.on) return; Link.send('leave',{reason:'OPPONENT LEFT THE MATCH'}); if(forfeit) recordResult(false); NET.on=false; Link.close(); }
 
 // ================= GAME MODES: menu → select → vs / training → result =================
+// ================= STORY MODE =================
+// beat each chapter to unlock that fighter. Mailman + Dog are free from the start.
+const BASE_CHARS=['mailman','dog'];
+const STORY=[
+  {opp:'pizza',   lvl:'EASY',   title:'LATE DELIVERY',  line:"YOU SIGNED FOR MY PIZZA?! THAT WAS MY TIP, BUDDY!"},
+  {opp:'grandma', lvl:'EASY',   title:'THE CROSSWALK',  line:"HELP ME CROSS THE STREET? I'LL HELP YOU HIT THE GROUND, DEARIE."},
+  {opp:'cat',     lvl:'EASY',   title:'ALLEY CAT',      line:"HSSSSS. THIS IS MY SUNNY SPOT. MOVE."},
+  {opp:'janitor', lvl:'NORMAL', title:'WET FLOOR',      line:"I JUST MOPPED HERE. NOW I GOTTA MOP UP YOU TOO."},
+  {opp:'tv',      lvl:'NORMAL', title:'PRIME TIME',     line:"STAY TUNED... FOR YOUR DEFEAT! BZZZT!"},
+  {opp:'junkie',  lvl:'NORMAL', title:'SNACK ATTACK',   line:"YOU'RE STANDING BETWEEN ME AND THE FRIDGE. BIG MISTAKE."},
+  {opp:'tele',    lvl:'HARD',   title:'UNKNOWN CALLER', line:"HI! DO YOU HAVE A MOMENT TO TALK ABOUT GETTING BEATEN UP?"},
+  {opp:'icecream',lvl:'HARD',   title:'THE FINAL SCOOP',line:"DING DING DING... HEAR THAT SONG? IT'S PLAYING FOR YOU. (BOSS: EXTRA HEALTH!)", boss:1.3}];
+let story=null;           // {ch} while playing a story chapter
+let tut=null;             // tutorial state while in the tutorial
+const prog=()=>({story:(Acct.user&&Acct.user.story)|0, tut:!!(Acct.user&&Acct.user.tut)});
+const unlockCh=k=>STORY.findIndex(c=>c.opp===k);
+function isUnlocked(k){ if(BASE_CHARS.includes(k)) return true; const i=unlockCh(k); return i<0||i<prog().story; }
+function lockedMsg(k){ return '🔒 '+CHARS[k].name+' IS LOCKED: BEAT STORY CHAPTER '+(unlockCh(k)+1)+' TO UNLOCK!'; }
+let mapSel=0;
+const tileOpen=i=>i===0||i-1<=prog().story;   // tile 0 = tutorial, tile i = chapter i
+function renderMap(){
+  const pr=prog(), box=document.getElementById('mapTiles');
+  const nextTile=!pr.tut&&pr.story===0?0:Math.min(STORY.length,pr.story+1);
+  box.innerHTML=`<div class="card tile ${pr.tut?'':'next'}" data-tile="0"><div class="q">🎓</div><div class="ch">START</div><div class="tt">TUTORIAL</div><div class="ok">${pr.tut?'✓ DONE':'START HERE!'}</div></div>`
+   +STORY.map((c,i)=>{ const t=i+1, open=tileOpen(t), done=i<pr.story;
+     return `<div class="card tile${open?'':' locked'}${t===nextTile&&open&&!done?' next':''}" data-tile="${t}"><canvas width="64" height="40" data-char="${c.opp}"></canvas><div class="lk">🔒</div>`
+       +`<div class="ch">CHAPTER ${t}</div><div class="tt">${c.title}</div><div class="ok">${done?'✓ CLEARED':open?'▶ FIGHT!':'LOCKED'}</div></div>`; }).join('');
+  const n=CHAR_ORDER.filter(isUnlocked).length;
+  document.getElementById('mapSub').textContent='FIGHTERS UNLOCKED: '+n+' / '+CHAR_ORDER.length+(pr.story>=STORY.length?'  ·  STORY COMPLETE!':'');
+  if(!tileOpen(mapSel)) mapSel=nextTile; paintMap();
+}
+function paintMap(){
+  menuEl.querySelectorAll('.tile').forEach(t=>t.classList.toggle('cur',+t.dataset.tile===mapSel));
+  const i=mapSel, info=document.getElementById('mapInfo');
+  info.textContent=i===0?'LEARN EVERY MOVE, STEP BY STEP. (ABOUT 3 MINUTES)'
+    :STORY[i-1].title+': VS '+CHARS[STORY[i-1].opp].name+' · BOT '+STORY[i-1].lvl+(STORY[i-1].boss?' · BOSS':'')+' · WIN TO UNLOCK '+CHARS[STORY[i-1].opp].name;
+}
+function openTile(i){
+  if(!tileOpen(i)){ SFX.deny(); document.getElementById('mapInfo').textContent='🔒 BEAT CHAPTER '+(i-1)+' FIRST!'; return; }
+  if(i===0){ startTutorial(); return; }
+  story={ch:i-1}; nextMode='story'; selStep='you'; if(!isUnlocked(pickChar)) pickChar='mailman'; setMode('select');
+}
+function paintStoryIntro(){
+  const c=STORY[story.ch];
+  document.getElementById('stCh').textContent='CHAPTER '+(story.ch+1)+' / '+STORY.length;
+  document.getElementById('stTitle').textContent=c.title;
+  document.getElementById('stYou').dataset.char=pickChar; document.getElementById('stYouN').textContent=CHARS[pickChar].name;
+  document.getElementById('stOpp').dataset.char=c.opp; document.getElementById('stOppN').textContent=CHARS[c.opp].name;
+  document.getElementById('stLine').textContent=CHARS[c.opp].name+': "'+c.line+'"';
+  document.getElementById('stInfo').textContent='BOT: '+c.lvl+' · BEST OF 3'+(isUnlocked(c.opp)?' · ALREADY UNLOCKED':' · WIN TO UNLOCK '+CHARS[c.opp].name+'!');
+}
+function startStoryFight(){ const c=STORY[story.ch]; oppChar=c.opp; useLevel(c.lvl); startMatch(); }
+function showUnlock(kind,ch,newly){
+  const T_=document.getElementById('unTitle'), sub=document.getElementById('unSub'), cvs=document.getElementById('unCv'), nm=document.getElementById('unName');
+  let btns=[];
+  if(kind==='tut'){ T_.textContent='TUTORIAL COMPLETE!'; cvs.dataset.char='mailman'; nm.textContent='YOU KNOW ALL THE MOVES';
+    sub.textContent='NOW GO BEAT EVERYONE IN STORY MODE AND UNLOCK THEM!'; btns=[['story','📖 START STORY','big'],['home','MAIN MENU','']]; }
+  else { const c=STORY[ch], last=ch>=STORY.length-1;
+    T_.textContent=last?'STORY COMPLETE!':'CHAPTER '+(ch+1)+' CLEAR!'; cvs.dataset.char=c.opp; nm.textContent=CHARS[c.opp].name;
+    sub.textContent=(newly?'NEW FIGHTER UNLOCKED: '+CHARS[c.opp].name+'!':'YOU WON AGAIN!')+(last&&newly?'  ALL FIGHTERS UNLOCKED. YOU RUN THIS STREET!':'');
+    btns=last?[['map','📖 STORY MAP','big'],['home','MAIN MENU','']]:[['nextCh','NEXT CHAPTER ▶','big'],['map','📖 STORY MAP',''],['home','MAIN MENU','']]; }
+  document.getElementById('unBtns').innerHTML=btns.map(([a,t,c])=>`<button class="px ${c}" data-act="${a}" tabindex="-1">${t}</button>`).join('');
+  setMode('unlock'); SFX.ultReady();
+}
+
+// ================= TUTORIAL =================
+// each step: title, keyboard text, touch text, optional begin(), and ok() that returns true when you've done it
+const TUT=[
+  {t:'WALK', k:'HOLD A OR D (OR THE ARROW KEYS) TO WALK.', m:'HOLD LEFT OR RIGHT ON THE D-PAD TO WALK.', bar:1,
+    ok:(s,dt,i)=>{ if(i.dir&&p.onGround) s.v+=dt; return s.v>=1; }},
+  {t:'RUN', k:'KEEP HOLDING A DIRECTION. AFTER A MOMENT YOU BREAK INTO A RUN!', m:'KEEP HOLDING LEFT OR RIGHT. AFTER A MOMENT YOU START RUNNING!', bar:1,
+    ok:(s,dt)=>{ if(p.runBlend>=0.99) s.v+=dt*2.5; return s.v>=1; }},
+  {t:'JUMP', k:'TAP SPACE TO JUMP.', m:'TAP JUMP.', ok:()=>!p.onGround&&p.vy<0},
+  {t:'BIG JUMP', k:'HOLD SPACE LONGER TO JUMP HIGHER. GO ALL THE WAY UP!', m:'HOLD JUMP LONGER TO JUMP HIGHER. GO ALL THE WAY UP!', bar:1,
+    ok:s=>{ if(!p.onGround) s.v=Math.max(s.v,(GROUND-p.y)/55); return s.v>=1; }},
+  {t:'FAST FALL', k:'JUMP, THEN HOLD S IN THE AIR TO DROP DOWN FAST.', m:'JUMP, THEN HOLD DOWN IN THE AIR TO DROP DOWN FAST.',
+    ok:(s,dt,i)=>{ if(!p.onGround&&i.down&&p.vy>0&&!p.atk) s.v+=dt; return s.v>0.05; }},
+  {t:'DUCK', k:'HOLD S (OR DOWN) TO DUCK UNDER ATTACKS.', m:'HOLD DOWN ON THE D-PAD TO DUCK UNDER ATTACKS.', bar:1,
+    ok:(s,dt)=>{ if(p.ducking) s.v+=dt/0.6; return s.v>=1; }},
+  {t:'SWAT', k:'WALK UP TO THE DUMMY AND PRESS J (OR CLICK). HIT IT 3 TIMES! (IT FLIES BACK, SO CHASE IT)', m:'WALK UP TO THE DUMMY AND TAP THE NEWSPAPER. HIT IT 3 TIMES! (CHASE IT WHEN IT FLIES)', bar:1,
+    begin:s=>{s.h0=dummy.hits;}, ok:s=>{ s.v=(dummy.hits-s.h0)/3; return s.v>=1; }},
+  {t:'COMBO', k:'PRESS J TWICE QUICKLY FOR A 2-HIT COMBO.', m:'TAP THE NEWSPAPER TWICE QUICKLY FOR A 2-HIT COMBO.', ok:s=>s.ev.atk2>0},
+  {t:'UP-SWAT', k:'HOLD W AND PRESS J TO SWAT UPWARD. GREAT AGAINST JUMPERS!', m:'HOLD UP ON THE D-PAD + TAP NEWSPAPER TO SWAT UPWARD.', ok:s=>s.ev.upatk>0},
+  {t:'UPPERCUT', k:'HOLD S AND PRESS J. A MAILBOX BURSTS OUT OF THE STREET!', m:'HOLD DOWN + TAP NEWSPAPER. A MAILBOX BURSTS OUT OF THE STREET!', ok:s=>s.ev.upc>0},
+  {t:'AIR SWAT', k:'JUMP, THEN PRESS J IN THE AIR.', m:'JUMP, THEN TAP NEWSPAPER IN THE AIR.', ok:s=>s.ev.airatk>0},
+  {t:'DIVE', k:'JUMP, THEN HOLD S AND PRESS J TO DIVE STRAIGHT DOWN. (BOUNCE 3X FOR A STUN!)', m:'JUMP, THEN HOLD DOWN + TAP NEWSPAPER TO DIVE STRAIGHT DOWN.', ok:s=>s.ev.downatk>0},
+  {t:'MAILBOX SLAM', k:'HOLD S + F, THEN PRESS J FOR THE BIG SLAM!', m:'HOLD DOWN + SHIELD, THEN TAP NEWSPAPER FOR THE BIG SLAM!', ok:s=>s.ev.slam>0},
+  {t:'BLOCK', k:'HOLD F TO BLOCK. W + F BLOCKS ATTACKS FROM ABOVE. BLOCK TWICE IN A ROW = THEY GET DIZZY!', m:'HOLD THE SHIELD BUTTON TO BLOCK. BLOCK TWICE IN A ROW AND THEY GET DIZZY!', bar:1,
+    ok:(s,dt)=>{ if(p.blocking) s.v+=dt/0.8; return s.v>=1; }},
+  {t:'DASH', k:'PRESS Q TO DASH. GETTING COMBOED? Q BURSTS YOU FREE (COSTS METER).', m:'TAP DASH. GETTING COMBOED? DASH BURSTS YOU FREE (COSTS METER).', ok:s=>s.ev.dash>0},
+  {t:'FAKE-OUT', k:'START AN ATTACK, THEN QUICKLY PRESS E (OR RIGHT-CLICK) TO CANCEL IT. TRICK THEM!', m:'TAP NEWSPAPER, THEN QUICKLY TAP FAKE TO CANCEL IT. TRICK THEM!', ok:s=>s.ev.feint>0},
+  {t:'ULTIMATE', k:'YOUR PURPLE BAR IS FULL! PRESS G TO UNLEASH YOUR ULTIMATE!', m:'YOUR ULTIMATE IS READY! TAP THE ★ ULT BUTTON AT THE TOP!',
+    begin:()=>{ p.meter=ULT.max; }, ok:s=>s.ev.ult>0&&!cine},
+  {t:'FINAL TEST', k:'A REAL OPPONENT! K.O. THE PIZZA GUY. (HE IS ON EASY)', m:'A REAL OPPONENT! K.O. THE PIZZA GUY. (HE IS ON EASY)',
+    begin:()=>{ oppChar='pizza'; dummy.active=false; spawnBot(); }, ok:()=>bot&&bot.ko}];
+function tutNote(f,ev){ if(tut&&mode==='tutorial'&&f===p&&!tut.wait) tut.s.ev[ev]=(tut.s.ev[ev]||0)+1; }
+function tutBegin(){ tut.s={v:0,ev:{}}; tut.wait=0; const st=TUT[tut.i]; if(st.begin) st.begin(tut.s); }
+function startTutorial(){
+  story=null; pickChar='mailman'; clearWorld(); dummy.active=true; Object.assign(dummy,{x:330,home:330,y:GROUND,vx:0,vy:0,ang:0,av:0,flying:false,ghost:0,hits:0});
+  p=makeFighter(200,1,'mailman'); bot=null; camX=Math.max(0,p.x-W/2); intro=0;
+  useLevel('EASY'); tut={i:0}; setMode('tutorial'); tutBegin();
+}
+function tutSkip(){ if(tut&&!tut.wait){ tut.wait=0.35; SFX.blip(); } }
+function tutUpdate(dt,inp){
+  if(!tut) return;
+  if(tut.wait){ tut.wait-=dt; if(tut.wait<=0){ tut.i++; if(tut.i>=TUT.length){ tut=null; saveProgress(prog().story,true); setTimeout(()=>showUnlock('tut'),200); return; } tutBegin(); } return; }
+  if(TUT[tut.i].ok(tut.s,dt,inp)){ tut.wait=tut.i===TUT.length-1?1.6:0.9; SFX.ultReady(); pops.push({x:0,y:0,txt:tut.i===TUT.length-1?'YOU DID IT!':'NICE!',t:0.9,vy:0,banner:1}); }
+}
+function wrapText(t,max){ const out=[]; let line=''; for(const w of t.split(' ')){ if((line+' '+w).trim().length>max){ out.push(line); line=w; } else line=(line+' '+w).trim(); } if(line) out.push(line); return out; }
+function drawTut(){
+  if(mode!=='tutorial'||!tut) return;
+  const st=TUT[tut.i], touch=document.body.classList.contains('touch');
+  const lines=wrapText(touch?st.m:st.k,38), x=36, w=W-72, y=34, h=22+lines.length*11+(st.bar?8:0);
+  ctx.fillStyle='#000'; ctx.fillRect(x-2,y-2,w+4,h+4); ctx.fillStyle='rgba(28,24,64,.92)'; ctx.fillRect(x,y,w,h);
+  ctx.textAlign='left'; outlined('STEP '+(tut.i+1)+'/'+TUT.length+'  '+st.t,x+6,y+12,tut.wait?'#7ce05a':'#ffd23c',8);
+  ctx.textAlign='right'; outlined(touch?'SKIP ▶ AT TOP':'ENTER = SKIP',x+w-6,y+12,'#9fd0ff',8); ctx.textAlign='left';
+  lines.forEach((l,i)=>outlined(l,x+6,y+25+i*11,'#fff',8));
+  if(st.bar){ const by=y+h-8; ctx.fillStyle='#000'; ctx.fillRect(x+6,by,w-12,5); ctx.fillStyle=tut.wait?'#7ce05a':'#ffd23c'; ctx.fillRect(x+7,by+1,Math.round((w-14)*Math.min(1,tut.wait?1:tut.s.v)),3); }
+  // overall progress strip
+  ctx.fillStyle='#7ce05a'; ctx.fillRect(x,y+h+2,Math.round(w*(tut.i+(tut.wait?1:0))/TUT.length),2);
+}
+
 let oppChar='dog', oppChoice='random', selStep='you';   // selStep: 'you' (pick your fighter) → 'opp' (pick your opponent)
 let mode='menu', nextMode='vs', pickChar='mailman', wins={p:0,b:0}, roundNo=1, intro=0, menuT=0, roundDone=false;
 const menuEl=document.getElementById('menu');
 function show(id){ for(const s of menuEl.querySelectorAll('.scr')) s.classList.toggle('on',s.id===id); }
-function isMenu(){ return mode==='gate'||mode==='menu'||mode==='select'||mode==='result'||mode==='login'||mode==='search'||mode==='board'; }
+function isMenu(){ return mode==='gate'||mode==='menu'||mode==='select'||mode==='result'||mode==='login'||mode==='search'||mode==='board'||mode==='map'||mode==='storyIntro'||mode==='unlock'; }
 function setMode(m){
   mode=m; const inMenu=isMenu();
+  if(m==='menu'){ story=null; tut=null; useLevel(null); }
+  if(m!=='tutorial') tut=null;
   document.body.classList.toggle('m-menu',inMenu); document.body.classList.toggle('m-vs',m==='vs'); document.body.classList.toggle('m-train',m==='training');
+  document.body.classList.toggle('m-story',!!story&&m==='vs'); document.body.classList.toggle('m-tut',m==='tutorial');
   menuEl.style.display=inMenu?'flex':'none';
   if(inMenu) Music.start(); else Music.stop();
   if(m==='menu'){ if(!Acct.user){ m=mode='gate'; } else { show('scrHome'); navIdx=0; paintNav(); } }
@@ -2103,8 +2294,12 @@ function setMode(m){
   if(m==='login'){ show('scrLogin'); document.getElementById('loginErr').textContent=''; }
   if(m==='search') show('scrSearch');
   if(m==='board'){ show('scrBoard'); loadBoard(); }
+  if(m==='map'){ show('scrMap'); renderMap(); }
+  if(m==='storyIntro'){ show('scrStory'); paintStoryIntro(); }
+  if(m==='unlock') show('scrUnlock');
   if(m==='menu') renderAccount();
-  document.getElementById('resBtns').style.display=NET.wasOnline?'none':'';
+  document.getElementById('resBtns').style.display=NET.wasOnline||story?'none':'';
+  document.getElementById('resStory').style.display=story&&!NET.wasOnline?'':'none';
   document.getElementById('resOnline').style.display=NET.wasOnline?'':'none';
   for(const k in keys) keys[k]=false;
 }
@@ -2116,6 +2311,7 @@ function placeFighters(keepMeter){
   const pm=keepMeter&&p?p.meter:0, bm=keepMeter&&bot?bot.meter:0;
   p=makeFighter(STAGE_W/2-70,1,pickChar); p.meter=p.meterShown=pm;
   bot=null; spawnBot(); bot.x=STAGE_W/2+70; bot.y=GROUND; bot.onGround=true; bot.face=-1; bot.meter=bot.meterShown=bm;
+  if(story&&STORY[story.ch].boss){ bot.maxHP=bot.hp=bot.hpShown=Math.round(bot.maxHP*STORY[story.ch].boss); }
   pops.length=0; camX=STAGE_W/2-W/2;
 }
 function startMatch(){
@@ -2135,6 +2331,7 @@ function matchUpdate(){
   if(bk&&!pk) wins.p++; else if(pk&&!bk) wins.b++;
   if(wins.p>=2||wins.b>=2){
     const won=wins.p>=2;
+    if(story&&won){ const ch=story.ch, newly=ch>=prog().story; saveProgress(ch+1,false); setTimeout(()=>showUnlock('ch',ch,newly),300); return; }
     document.getElementById('resTitle').textContent=won?'YOU WIN!':'YOU LOSE...';
     document.getElementById('resTitle').className='title2 '+(won?'win':'lose');
     document.getElementById('resSub').textContent=(won?p.name+' DEFEATS '+bot.name:bot.name+' DEFEATS '+p.name)+'  ('+wins.p+'-'+wins.b+')';
@@ -2184,13 +2381,13 @@ function menuLoop(dt){
 }
 // ---- menu input (mouse, touch, keyboard)
 let navIdx=0;
-const homeBtns=()=>[...menuEl.querySelectorAll(mode==='gate'?'#scrGate > .px':'#scrHome > .px')];
+const homeBtns=()=>[...menuEl.querySelectorAll(mode==='gate'?'#scrGate > .px':'#scrHome .nav')];
 function paintNav(){ homeBtns().forEach((b,i)=>b.classList.toggle('sel',i===navIdx)); }
 (function buildCards(){
   const box=document.getElementById('cards');
   box.innerHTML=CHAR_ORDER.map(k=>{const C=CHARS[k];
     const bars=['HEALTH','SPEED','POWER','RANGE'].map(s=>`<div class="stat ${s}"><span>${s}</span><span class="seg">${[1,2,3,4,5].map(i=>`<b class="${i<=C.stats[s]?'on':''}"></b>`).join('')}</span></div>`).join('');
-    return `<div class="card" data-char="${k}"><canvas width="64" height="40" data-char="${k}"></canvas><div class="nm">${C.name}</div>${bars}<div class="tag">YOU</div></div>`;}).join('')
+    return `<div class="card" data-char="${k}"><canvas width="64" height="40" data-char="${k}"></canvas><div class="lk">🔒</div><div class="nm">${C.name}</div>${bars}<div class="tag">YOU</div></div>`;}).join('')
     +`<div class="card rand" data-char="random"><div class="q">?</div><div class="nm">RANDOM</div><div class="stat"><span>SURPRISE ME</span></div></div>`;
 })();
 function pickOpponent(){ const others=CHAR_ORDER.filter(k=>k!==pickChar); oppChar=others[Math.floor(Math.random()*others.length)]; }
@@ -2201,20 +2398,29 @@ function paintSelect(){
   if(opp&&oppChoice===pickChar) oppChoice='random';
   menuEl.querySelectorAll('.card').forEach(c=>{ const k=c.dataset.char;
     c.classList.toggle('sel',opp?k===oppChoice:k===pickChar);
-    c.classList.toggle('taken',opp&&k===pickChar); });
+    c.classList.toggle('taken',opp&&k===pickChar);
+    c.classList.toggle('locked',!opp&&k!=='random'&&!isUnlocked(k)); });
   const cur=opp?oppChoice:pickChar;
-  document.getElementById('selInfo').textContent=cur==='random'?'RANDOM: one of the other fighters, picked when the fight starts.':CHARS[cur].name+' ('+statMul.HEALTH(CHARS[cur].stats.HEALTH)+' HP): '+CHARS[cur].blurb;
+  document.getElementById('scrSelect').classList.toggle('story',nextMode==='story');
+  document.getElementById('selInfo').textContent=!opp&&!isUnlocked(cur)?lockedMsg(cur):cur==='random'?'RANDOM: one of the other fighters, picked when the fight starts.':CHARS[cur].name+' ('+statMul.HEALTH(CHARS[cur].stats.HEALTH)+' HP): '+CHARS[cur].blurb;
   document.getElementById('oppName').textContent=opp?CHARS[pickChar].name+' VS '+(oppChoice==='random'?'???':CHARS[oppChoice].name):'NEXT: PICK YOUR OPPONENT';
   document.getElementById('goBtn').textContent=opp?(nextMode==='vs'?'FIGHT!':'TRAIN!'):'NEXT ▶';
   document.getElementById('selLvl').textContent=botLevel;
   document.getElementById('selTitle').textContent=(nextMode==='vs'?'':nextMode==='online'?'ONLINE: ':'TRAINING: ')+(opp?'CHOOSE YOUR OPPONENT':'CHOOSE YOUR FIGHTER');
   if(nextMode==='online'){ document.getElementById('oppName').textContent='A REAL PLAYER'; document.getElementById('goBtn').textContent='FIND MATCH ▶'; }
+  if(nextMode==='story'){ const c=STORY[story.ch]; document.getElementById('selTitle').textContent='STORY CH.'+(story.ch+1)+': CHOOSE YOUR FIGHTER';
+    document.getElementById('oppName').textContent=CHARS[pickChar].name+' VS '+CHARS[c.opp].name; document.getElementById('selLvl').textContent=c.lvl; document.getElementById('goBtn').textContent='NEXT ▶'; }
 }
 function resolveOpp(){ if(oppChoice==='random'||oppChoice===pickChar) pickOpponent(); else oppChar=oppChoice; }
 function menuAct(a){
   audioInit(); SFX.blip();
-  if(a==='vs'||a==='training'){ NET.wasOnline=false; nextMode=a; selStep='you'; setMode('select'); }
-  else if(a==='online'){ nextMode='online'; selStep='you'; if(!Acct.user){ NET.afterLogin='online'; setMode('login'); } else setMode('select'); }
+  if(a==='vs'||a==='training'){ NET.wasOnline=false; story=null; useLevel(null); nextMode=a; selStep='you'; if(!isUnlocked(pickChar)) pickChar='mailman'; setMode('select'); }
+  else if(a==='story'||a==='map'){ NET.wasOnline=false; useLevel(null); story=null; setMode('map'); }
+  else if(a==='tutorial'){ NET.wasOnline=false; startTutorial(); }
+  else if(a==='stBack'){ nextMode='story'; selStep='you'; setMode('select'); }
+  else if(a==='stFight'){ startStoryFight(); }
+  else if(a==='nextCh'){ story={ch:Math.min(STORY.length-1,(story?story.ch:0)+1)}; nextMode='story'; setMode('storyIntro'); }
+  else if(a==='online'){ story=null; useLevel(null); nextMode='online'; selStep='you'; if(!isUnlocked(pickChar)) pickChar='mailman'; if(!Acct.user){ NET.afterLogin='online'; setMode('login'); } else setMode('select'); }
   else if(a==='guest'){ becomeGuest(); renderAccount(); SFX.ultReady(); setMode('menu'); }
   else if(a==='login'){ NET.afterLogin=null; setMode('login'); setTimeout(()=>document.getElementById('inName').focus(),50); }
   else if(a==='logout'){ logOut(); }
@@ -2227,15 +2433,19 @@ function menuAct(a){
         if(NET.afterLogin==='online'){ NET.afterLogin=null; nextMode='online'; selStep='you'; setMode('select'); } else setMode('menu'); })
       .catch(e=>{ err.textContent=e.message; SFX.deny(); });
   }
-  else if(a==='back'){ if(mode==='select'&&nextMode==='online') setMode('menu'); else if(mode==='select'&&selStep==='opp'){ selStep='you'; paintSelect(); } else setMode('menu'); }
+  else if(a==='back'){ if(mode==='select'&&nextMode==='story') setMode('map'); else if(mode==='select'&&nextMode==='online') setMode('menu'); else if(mode==='select'&&selStep==='opp'){ selStep='you'; paintSelect(); } else setMode('menu'); }
   else if(a==='home') setMode('menu');
   else if(a==='lvl'){ cycleLevel(); paintSelect(); }
+  else if(a==='go'&&selStep==='you'&&!isUnlocked(pickChar)){ SFX.deny(); document.getElementById('selInfo').textContent=lockedMsg(pickChar); }
+  else if(a==='go'&&nextMode==='story'){ setMode('storyIntro'); }
   else if(a==='go'&&nextMode==='online'){ startSearch(); }
   else if(a==='go'){ if(selStep==='you'){ selStep='opp'; paintSelect(); } else { resolveOpp(); if(nextMode==='vs') startMatch(); else startTraining(); } }
   else if(a==='rematch') startMatch();
   else if(a==='select'){ nextMode='vs'; selStep='you'; setMode('select'); }
 }
 menuEl.addEventListener('click',e=>{
+  const tile=e.target.closest('.tile'); if(tile){ const i=+tile.dataset.tile; audioInit(); if(mapSel===i||!tileOpen(i)) openTile(i); else { mapSel=i; SFX.blip(); paintMap(); } return; }
+  if(mode!=='select'&&e.target.closest('.card')) return;
   const card=e.target.closest('.card'); if(card){ const k=card.dataset.char;
     if(selStep==='you'){ if(k==='random') return; if(pickChar===k) menuAct('go'); else { pickChar=k; SFX.blip(); paintSelect(); } }
     else { if(k===pickChar) return; if(oppChoice===k) menuAct('go'); else { oppChoice=k; SFX.blip(); paintSelect(); } }
@@ -2258,13 +2468,25 @@ function menuKey(e){
     if(c==='Enter'||c==='Space'||c==='KeyJ') menuAct('go');
     if(c==='Escape'||c==='Backspace') menuAct('back');
     if(c==='KeyN') paintSelect();
+  } else if(mode==='map'){
+    const n=STORY.length+1, mv=d=>{ let i=mapSel; for(let k=0;k<n;k++){ i=(i+d+n)%n; if(tileOpen(i)) break; } mapSel=i; paintMap(); SFX.blip(); };
+    if(c==='ArrowLeft'||c==='KeyA'||c==='ArrowUp'||c==='KeyW') mv(-1);
+    if(c==='ArrowRight'||c==='KeyD'||c==='ArrowDown'||c==='KeyS') mv(1);
+    if(c==='Enter'||c==='Space'||c==='KeyJ') openTile(mapSel);
+    if(c==='Escape') menuAct('home');
+  } else if(mode==='storyIntro'){
+    if(c==='Enter'||c==='Space'||c==='KeyJ') menuAct('stFight');
+    if(c==='Escape'||c==='Backspace') menuAct('stBack');
+  } else if(mode==='unlock'){
+    const b=document.querySelector('#unBtns .px'); if((c==='Enter'||c==='Space'||c==='KeyJ')&&b) menuAct(b.dataset.act);
+    if(c==='Escape') menuAct('home');
   } else if(mode==='login'||mode==='board'){
     if(c==='Escape') menuAct('home');
   } else if(mode==='search'){
     if(c==='Escape') menuAct('cancelSearch');
   } else if(mode==='result'){
     if(c==='Enter'||c==='Space'||c==='KeyJ') menuAct(NET.wasOnline?'online':'rematch');
-    if(c==='Escape') menuAct('home');
+    if(c==='Escape') menuAct(story?'map':'home');
   }
 }
 let grayAmt=0;
@@ -2386,6 +2608,7 @@ function loop(now){
   if(koFlash>0){ctx.globalAlpha=Math.min(1,koFlash);outlined('K.O.!',W/2,H/2-2,'#ff3c3c',32);}
   ctx.globalAlpha=1;ctx.textAlign='left';
   introText();
+  drawTut();
   updateDebugPanel(dt);
   requestAnimationFrame(loop);
 }
